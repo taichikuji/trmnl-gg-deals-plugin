@@ -1,5 +1,5 @@
 ---
-name: GG.deals Price Watch — Steam Lows
+name: gg.deals
 description: Current retail and keyshop prices plus historical lows for Steam games.
 strategy: polling
 framework_version: '3.4.7'
