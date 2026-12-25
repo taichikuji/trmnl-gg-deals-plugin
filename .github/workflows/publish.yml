@@ -1,39 +1,50 @@
-name: Publish to TRMNL
+name: Check and update TRMNL
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
+  pull_request:
     paths:
-      - "TRMNL/src/**"
+      - "TRMNL/**"
+      - ".github/workflows/publish.yml"
+  push:
+    branches: [main]
+    paths:
+      - "TRMNL/**"
       - ".github/workflows/publish.yml"
 
 permissions:
   contents: read
 
 concurrency:
-  group: trmnl-publish
+  group: trmnl-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  publish:
-    name: Push plugin to TRMNL
+  check:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v6
-
-      - name: Push plugin via trmnlp
+    defaults:
+      run:
         working-directory: TRMNL
+    env:
+      TRMNLP_IMAGE: trmnl/trmnlp:v0.35.3@sha256:6e9e9427ce33cb987888e6a21d9d47edae936b4c6ddd3f639e40e757a3621745
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Lint and test all views
+        run: |
+          docker run --rm -v "$PWD:/plugin" "$TRMNLP_IMAGE" lint
+          docker run --rm -v "$PWD:/plugin" "$TRMNLP_IMAGE" test
+
+      - name: Update private plugin
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
           TRMNL_API_KEY: ${{ secrets.TRMNL_API_KEY }}
           TRMNL_PLUGIN_SETTING_ID: ${{ secrets.TRMNL_PLUGIN_SETTING_ID }}
         run: |
           test -n "$TRMNL_API_KEY"
-          [[ "$TRMNL_PLUGIN_SETTING_ID" =~ ^[0-9]+$ ]]
-          docker run --rm \
-            --volume "$(pwd):/plugin" \
-            --env TRMNL_API_KEY \
-            trmnl/trmnlp:latest push --force --id "$TRMNL_PLUGIN_SETTING_ID"
+          [[ "$TRMNL_PLUGIN_SETTING_ID" =~ ^[1-9][0-9]*$ ]]
+          docker run --rm -v "$PWD:/plugin" --env TRMNL_API_KEY \
+            "$TRMNLP_IMAGE" push --force --id "$TRMNL_PLUGIN_SETTING_ID"

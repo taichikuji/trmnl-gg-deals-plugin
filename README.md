@@ -6,9 +6,9 @@ Follow game prices and historical lows on your ePaper display with the official 
 
 - Current retail and keyshop prices, with independent all-time lows.
 - A black price badge indicates the current lowest price has reached the historical low.
-- Each game has a QR code linking to its GG.deals page.
+- Each game with a GG.deals URL has a QR code linking to that page.
 - Four views: full (4 games), half horizontal (2), half vertical (3), quadrant (1).
-- One hourly poll; no server or extra dependency.
+- One hourly poll for the first four distinct, nonempty IDs; no server or extra dependency.
 
 ## Install privately
 
@@ -28,13 +28,13 @@ cd TRMNL
 trmnlp serve
 ```
 
-The local configuration contains example game IDs and an environment variable reference only. Templates use native Liquid and Framework 3.4.7. The displayed time is the render time, not the last update of GG.deals' database. Prices are strings from the API; unavailable prices are returned as null and displayed as an em dash. Zero is retained as a valid returned price.
+Keep local preview logs private. Failed polls can include the request URL and API key. Templates use native Liquid and Framework 3.4.7. The displayed time is the render time, not the last update of GG.deals' database. Prices are strings from the API; unavailable prices are returned as null and displayed as an em dash. Zero is retained as a valid returned price.
 
 ## GitHub deployment
 
-Changes to `TRMNL/src/` on `main` trigger the [Publish to TRMNL workflow](.github/workflows/publish.yml).
+The [workflow](.github/workflows/publish.yml) runs `trmnlp lint` and `trmnlp test` from `TRMNL/` on plugin and workflow changes. Tests use mock prices and decode the QR codes in the rendered OG screens. They need no API key. Only successful pushes to `main` and manual runs on `main` update the configured private plugin.
 
-For your own repository, create a dedicated [TRMNL account API key](https://trmnl.com/account/developer/edit) with **Content** capability only and restrict access to the intended plugin setting. Add it as the GitHub Actions secret `TRMNL_API_KEY`, and set the secret `TRMNL_PLUGIN_SETTING_ID` to the numeric ID of your existing plugin setting. Run the workflow manually to verify deployment, or push a change to the plugin templates. The ID is required so the workflow never creates a duplicate plugin.
+For your own repository, create a dedicated [TRMNL account API key](https://trmnl.com/account/developer/edit) with **Content** capability only and restrict access to the intended plugin setting. Add it as the GitHub Actions secret `TRMNL_API_KEY`, and set the secret `TRMNL_PLUGIN_SETTING_ID` to the numeric ID of your existing plugin setting. Run the workflow manually on `main` to verify deployment, or push a change to the plugin templates. The ID is required so the workflow never creates a duplicate plugin.
 
 ## Credits and terms
 
