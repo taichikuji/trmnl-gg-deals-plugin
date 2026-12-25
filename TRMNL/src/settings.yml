@@ -1,6 +1,6 @@
 ---
-name: GG.deals Price Watch
-description: Your game deals at a glance
+name: GG.deals Price Watch — Steam Lows
+description: Current retail and keyshop prices plus historical lows for Steam games.
 strategy: polling
 framework_version: '3.4.7'
 refresh_interval: 60
@@ -16,7 +16,8 @@ custom_fields:
     field_type: author_bio
     name: About
     category: games
-    description: Your personal game price watchlist. Current and historical lows from the GG.deals API.
+    description: >-
+      Track up to four Steam games on your TRMNL display using data from the GG.deals Prices API. Compare the latest retail and keyshop prices with separate historical lows. A black price label indicates that the returned price has reached its historical low. Scan a game’s QR code to open its corresponding GG.deals page and explore the available offers. Choose from 19 pricing regions and enjoy hourly updates in all four layout sizes. To get started, generate your own free personal API key at GG.deals, enter your Steam App IDs, and select your region. This is an independent, unofficial, noncommercial open-source project, not affiliated with GG.deals.
     learn_more_url: https://gg.deals/api/
     github_url: https://github.com/taichikuji/trmnl-gg-deals-plugin
   - keyname: api_key
