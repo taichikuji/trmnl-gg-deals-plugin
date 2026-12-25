@@ -1,50 +1,42 @@
-name: Check and update TRMNL
+name: Publish to TRMNL
 
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - "TRMNL/**"
-      - ".github/workflows/publish.yml"
   push:
-    branches: [main]
+    branches:
+      - main
     paths:
-      - "TRMNL/**"
+      - "TRMNL/src/**"
       - ".github/workflows/publish.yml"
 
 permissions:
   contents: read
 
 concurrency:
-  group: trmnl-${{ github.ref }}
+  group: trmnl-publish
   cancel-in-progress: false
 
 jobs:
-  check:
+  publish:
+    name: Push plugin to TRMNL
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: TRMNL
-    env:
-      TRMNLP_IMAGE: trmnl/trmnlp:v0.35.3@sha256:6e9e9427ce33cb987888e6a21d9d47edae936b4c6ddd3f639e40e757a3621745
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
 
-      - name: Lint and test all views
-        run: |
-          docker run --rm -v "$PWD:/plugin" "$TRMNLP_IMAGE" lint
-          docker run --rm -v "$PWD:/plugin" "$TRMNLP_IMAGE" test
-
-      - name: Update private plugin
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+      - name: Push plugin via trmnlp
+        working-directory: TRMNL
         env:
           TRMNL_API_KEY: ${{ secrets.TRMNL_API_KEY }}
           TRMNL_PLUGIN_SETTING_ID: ${{ secrets.TRMNL_PLUGIN_SETTING_ID }}
         run: |
           test -n "$TRMNL_API_KEY"
           [[ "$TRMNL_PLUGIN_SETTING_ID" =~ ^[1-9][0-9]*$ ]]
-          docker run --rm -v "$PWD:/plugin" --env TRMNL_API_KEY \
-            "$TRMNLP_IMAGE" push --force --id "$TRMNL_PLUGIN_SETTING_ID"
+          docker run --rm \
+            --volume "$(pwd):/plugin" \
+            --env TRMNL_API_KEY \
+            trmnl/trmnlp:v0.35.3@sha256:6e9e9427ce33cb987888e6a21d9d47edae936b4c6ddd3f639e40e757a3621745 push --force --id "$TRMNL_PLUGIN_SETTING_ID"

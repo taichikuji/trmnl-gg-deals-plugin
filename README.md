@@ -32,7 +32,7 @@ Keep local preview logs private. Failed polls can include the request URL and AP
 
 ## GitHub deployment
 
-The [workflow](.github/workflows/publish.yml) runs `trmnlp lint` and `trmnlp test` from `TRMNL/` on plugin and workflow changes. Tests use mock prices and decode the QR codes in the rendered OG screens. They need no API key. Only successful pushes to `main` and manual runs on `main` update the configured private plugin.
+The [workflow](.github/workflows/publish.yml) deploys directly on plugin source changes pushed to `main` or manual runs on `main`. Run `trmnlp lint` and `trmnlp test` locally in `TRMNL/` before pushing changes. Tests use mock prices and decode the QR codes in the rendered OG screens; no API key is needed for either check.
 
 For your own repository, create a dedicated [TRMNL account API key](https://trmnl.com/account/developer/edit) with **Content** capability only and restrict access to the intended plugin setting. Add it as the GitHub Actions secret `TRMNL_API_KEY`, and set the secret `TRMNL_PLUGIN_SETTING_ID` to the numeric ID of your existing plugin setting. Run the workflow manually on `main` to verify deployment, or push a change to the plugin templates. The ID is required so the workflow never creates a duplicate plugin.
 
