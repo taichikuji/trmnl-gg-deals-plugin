@@ -1,6 +1,6 @@
 ---
 name: gg.deals
-description: Current retail and keyshop prices plus historical lows for Steam games.
+description: Steam prices and historical lows
 strategy: polling
 framework_version: '3.4.7'
 refresh_interval: 60
