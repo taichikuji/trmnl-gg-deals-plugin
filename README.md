@@ -7,7 +7,7 @@ Follow game prices and historical lows on your ePaper display with the official 
 - Current retail and keyshop prices, with independent all-time lows.
 - A black price badge indicates the current lowest price has reached the historical low.
 - Each game with a GG.deals URL has a QR code linking to that page.
-- Four views: full (4 games), half horizontal (2), half vertical (3), quadrant (1).
+- Full shows up to four games and quadrant shows one. On OG, half horizontal shows two and half vertical shows three. Both half views show up to four on X.
 - One hourly poll for the first four distinct, nonempty IDs; no server or extra dependency.
 
 ## Install privately
@@ -32,7 +32,7 @@ Keep local preview logs private. Failed polls can include the request URL and AP
 
 ## GitHub deployment
 
-The [workflow](.github/workflows/publish.yml) deploys directly on plugin source changes pushed to `main` or manual runs on `main`. Run `trmnlp lint` and `trmnlp test` locally in `TRMNL/` before pushing changes. Tests use mock prices and decode the QR codes in the rendered OG screens; no API key is needed for either check.
+The [workflow](.github/workflows/publish.yml) deploys directly on plugin source changes pushed to `main` or manual runs on `main`. Run `trmnlp lint` and `trmnlp test` locally in `TRMNL/` before pushing changes. Tests use mock prices and decode the QR codes on OG and X; no API key is needed for either check.
 
 For your own repository, create a dedicated [TRMNL account API key](https://trmnl.com/account/developer/edit) with **Content** capability only and restrict access to the intended plugin setting. Add it as the GitHub Actions secret `TRMNL_API_KEY`, and set the secret `TRMNL_PLUGIN_SETTING_ID` to the numeric ID of your existing plugin setting. Run the workflow manually on `main` to verify deployment, or push a change to the plugin templates. The ID is required so the workflow never creates a duplicate plugin.
 

@@ -23,6 +23,17 @@ RSpec.describe 'GG.deals Price Watch' do
     end
   end
 
+  %w[half_horizontal half_vertical].product(%i[landscape portrait]).each do |view, orientation|
+    it "fits and scans all four games in #{view} on X in #{orientation}" do
+      screen = trmnl.render(view:, device: 'v2', orientation:, data: { success: true, data: games })
+
+      expect(screen).to have_no_overflow
+      expect(screen).to have_css('.value.bg--black', text: '€ 0.00', count: 4)
+      expect(screen).to have_css('.value', text: '—', count: 4)
+      expect(screen.qr_codes).to match_array(games.values.map { |game| game[:url] })
+    end
+  end
+
   it 'fits long titles and links in the three stacked cards' do
     data = games.transform_values do |game|
       game.merge(title: 'Long game title with expansion packs and downloadable content',
