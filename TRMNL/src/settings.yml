@@ -1,5 +1,5 @@
 ---
-name: gg.deals
+name: GG.deals
 description: Steam prices and historical lows
 strategy: polling
 framework_version: '3.4.7'
