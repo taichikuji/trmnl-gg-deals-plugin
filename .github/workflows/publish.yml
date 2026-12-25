@@ -1,0 +1,39 @@
+name: Publish to TRMNL
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "TRMNL/src/**"
+      - ".github/workflows/publish.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: trmnl-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Push plugin to TRMNL
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Push plugin via trmnlp
+        working-directory: TRMNL
+        env:
+          TRMNL_API_KEY: ${{ secrets.TRMNL_API_KEY }}
+          TRMNL_PLUGIN_SETTING_ID: ${{ secrets.TRMNL_PLUGIN_SETTING_ID }}
+        run: |
+          test -n "$TRMNL_API_KEY"
+          [[ "$TRMNL_PLUGIN_SETTING_ID" =~ ^[0-9]+$ ]]
+          docker run --rm \
+            --volume "$(pwd):/plugin" \
+            --env TRMNL_API_KEY \
+            trmnl/trmnlp:latest push --force --id "$TRMNL_PLUGIN_SETTING_ID"
