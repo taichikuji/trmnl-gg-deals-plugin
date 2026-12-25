@@ -30,7 +30,7 @@
 {% endtemplate %}
 {% template gg_watch %}
 {% assign ids = fields.steam_ids | join: ',' | remove: ' ' | split: ',' | where_exp: 'id', 'id != blank' | uniq %}
-<div class="layout layout--col bg--white p--2">
+<div class="layout layout--col bg--white">
 <div class="flex flex--col flex--center-y bg--gray-75 rounded w--full h--full gap--small px--3 py--2">
   <div class="flex flex--row flex--between flex--center-y w--full gap--small">
     <span class="label label--base bg--white rounded--small px--2">Rendered: {{ timestamp | date: '%H:%M' }} · {{ fields.region | upcase | escape }}</span>
