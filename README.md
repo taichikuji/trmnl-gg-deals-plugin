@@ -30,6 +30,12 @@ trmnlp serve
 
 The local configuration contains example game IDs and an environment variable reference only. Templates use native Liquid and Framework 3.4.7. The displayed time is the render time, not the last update of GG.deals' database. Prices are strings from the API; unavailable prices are returned as null and displayed as an em dash. Zero is retained as a valid returned price.
 
+## GitHub deployment
+
+Changes to `TRMNL/src/` on `main` trigger the [Publish to TRMNL workflow](.github/workflows/publish.yml).
+
+For your own repository, create a dedicated [TRMNL account API key](https://trmnl.com/account/developer/edit) with **Content** capability only and restrict access to the intended plugin setting. Add it as the GitHub Actions secret `TRMNL_API_KEY`, and set the secret `TRMNL_PLUGIN_SETTING_ID` to the numeric ID of your existing plugin setting. Run the workflow manually to verify deployment, or push a change to the plugin templates. The ID is required so the workflow never creates a duplicate plugin.
+
 ## Credits and terms
 
 Independent, original implementation inspired by the retired [GG.Deals recipe by Baszert](https://github.com/Baszert/trmnl-gg-deals), not affiliated with it or GG.deals. No markup was copied. Price data and game URLs are supplied by the [GG.deals Prices API](https://gg.deals/api/prices/) subject to its [personal, noncommercial API terms](https://gg.deals/api/). The [official menu SVG](https://gg.deals/images/logo/logo-black.svg) is referenced directly, following the [developer's guidance](https://forum.gg.deals/d/420/17); the logo and brand remain GG.deals' property. Do not imply endorsement or use the API commercially.
