@@ -4,37 +4,34 @@
   {% assign c = current | plus: 0 %}{% assign l = low | plus: 0 %}
   {% if c <= l %}{% assign at_low = true %}{% endif %}
 {% endif %}
-<div class="flex flex--col flex--left gap--none stretch-x">
-  <span class="label label--small">{{ channel }}</span>
-  <span class="value value--small value--tnums{% if at_low %} bg--black text--white rounded--small px--1{% endif %}" data-fit-value="true">{% if current != nil and current != blank %}{{ currency }} {{ current }}{% else %}—{% endif %}</span>
-  <span class="label label--base">↓ {% if low != nil and low != blank %}{{ currency }} {{ low }}{% else %}—{% endif %}</span>
+<div class="flex flex--col flex--left flex--top gap--none stretch-x">
+  <span class="label label--base">{{ channel }}</span>
+  <span class="value value--xsmall value--tnums{% if at_low %} bg--black text--white rounded--small px--1{% endif %}" data-fit-value="true">{% if current != nil and current != blank %}{{ currency }} {{ current }}{% else %}—{% endif %}</span>
+  <span class="label label--base text--gray-30">↓ {% if low != nil and low != blank %}{{ currency }} {{ low }}{% else %}—{% endif %}</span>
 </div>
 {% endtemplate %}
 {% template gg_card %}
-<div class="bg--white rounded--small flex flex--col flex--stretch-x flex--center-y gap--small p--2">
+<div class="bg--white rounded--small flex flex--col flex--stretch-x flex--top gap--small p--2">
   {% if game == nil %}
     <span class="title">Game unavailable</span><span class="description">Steam {{ id | escape }}</span>
   {% else %}
     {% assign currency = game.prices.currency %}{% case currency %}{% when 'EUR' %}{% assign currency = '€' %}{% when 'GBP' %}{% assign currency = '£' %}{% when 'USD' %}{% assign currency = '$' %}{% endcase %}
+    <span class="title title--base w--full" data-clamp="2">{{ game.title | escape }}</span>
     <div class="grid grid--cols-3 gap--small w--full">
-      <div class="col--span-2 flex flex--col flex--left flex--center-y gap--small">
-        <span class="title title--small w--full" data-clamp="2">{{ game.title | escape }}</span>
-        <div class="grid grid--cols-2 gap--small w--full">
-          {% render 'gg_price', channel: 'Retail', current: game.prices.currentRetail, low: game.prices.historicalRetail, currency: currency %}
-          {% render 'gg_price', channel: 'Keyshop', current: game.prices.currentKeyshops, low: game.prices.historicalKeyshops, currency: currency %}
-        </div>
-      </div>
-      {% if game.url != blank %}<div class="flex flex--center bg--white p--1">{% if qr == 3 %}{{ game.url | qr_code: 3, '', 'fixed' }}{% else %}{{ game.url | qr_code: 2, '', 'fixed' }}{% endif %}</div>{% endif %}
+      {% render 'gg_price', channel: 'Retail', current: game.prices.currentRetail, low: game.prices.historicalRetail, currency: currency %}
+      {% render 'gg_price', channel: 'Keyshop', current: game.prices.currentKeyshops, low: game.prices.historicalKeyshops, currency: currency %}
+      {% if game.url != blank %}<div class="flex flex--center bg--white">{{ game.url | qr_code: qr, '', 'fixed' }}</div>{% endif %}
     </div>
   {% endif %}
 </div>
 {% endtemplate %}
 {% template gg_watch %}
 {% assign ids = fields.steam_ids | join: ',' | split: ',' | uniq %}
-<div class="layout layout--col flex--center-y bg--gray-75 gap--small p--2">
-  <div class="flex flex--row flex--between flex--center-y w--full gap--small p--1">
-    <span class="label label--small bg--white px--1">Rendered: {{ timestamp | date: '%H:%M' }} · {{ fields.region | upcase }}</span>
-    <img class="image image--adaptive no-shrink" src="https://gg.deals/images/logo/logo-black.svg" alt="GG.deals" height="{% if limit == 4 %}26{% elsif limit == 2 %}24{% else %}20{% endif %}">
+<div class="layout layout--col bg--white p--2">
+<div class="flex flex--col flex--center-y bg--gray-75 rounded w--full h--full gap--small px--3 py--2">
+  <div class="flex flex--row flex--between flex--center-y w--full gap--small">
+    <span class="label label--base bg--white rounded--small px--2">Rendered: {{ timestamp | date: '%H:%M' }} · {{ fields.region | upcase }}</span>
+    <a class="flex no-shrink" href="https://gg.deals/"><img class="image image--adaptive no-shrink" src="https://gg.deals/images/logo/logo-black.svg" alt="GG.deals" height="{% if limit == 4 %}26{% elsif limit == 2 %}24{% else %}20{% endif %}"></a>
   </div>
   {% if success != true %}
     <div class="flex flex--col flex--center stretch"><span class="title">Prices unavailable</span><span class="description">Check API key and settings.</span></div>
@@ -49,5 +46,6 @@
       {% endif %}
     </div>
   {% endif %}
+</div>
 </div>
 {% endtemplate %}
