@@ -7,7 +7,7 @@ refresh_interval: 60
 refresh_interval_floor: 60
 polling_verb: GET
 polling_url: >-
-  https://api.gg.deals/v1/prices/by-steam-app-id/?ids={{ steam_ids }}&region={{ region }}&key={{ api_key }}
+  https://api.gg.deals/v1/prices/by-steam-app-id/?ids={{ steam_ids | join: ',' | remove: ' ' | split: ',' | where_exp: 'id', 'id != blank' | uniq | slice: 0, 4 | join: ',' | url_encode }}&region={{ region | url_encode }}&key={{ api_key | strip | url_encode }}
 polling_headers: ''
 no_screen_padding: 'yes'
 dark_mode: 'no'
