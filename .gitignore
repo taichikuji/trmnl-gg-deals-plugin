@@ -1,0 +1,8 @@
+.env
+.env.*
+_build/
+TRMNL/_build/
+TRMNL/.env
+TRMNL/.env.*
+review.jpg
+*.zip

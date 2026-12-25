@@ -1,0 +1,2 @@
+{% assign local_time = trmnl.system.timestamp_utc | plus: trmnl.user.utc_offset %}
+{% render 'gg_watch', data: data, success: success, fields: trmnl.plugin_settings.custom_fields_values, limit: 2, grid: 'grid--cols-2', qr: 2, timestamp: local_time %}

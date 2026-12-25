@@ -1,0 +1,10 @@
+---
+watch:
+  - src
+  - .trmnlp.yml
+custom_fields:
+  api_key: '{{ env.GG_DEALS_API_KEY }}'
+  steam_ids: '620,730'
+  region: es
+time_zone: Europe/Madrid
+transform_runtime: disabled

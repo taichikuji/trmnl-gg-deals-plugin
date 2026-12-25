@@ -1,0 +1,54 @@
+---
+name: GG.deals Price Watch
+description: Your game deals at a glance
+strategy: polling
+framework_version: '3.4.7'
+refresh_interval: 60
+refresh_interval_floor: 60
+polling_verb: GET
+polling_url: >-
+  https://api.gg.deals/v1/prices/by-steam-app-id/?ids={{ steam_ids }}&region={{ region }}&key={{ api_key }}
+polling_headers: ''
+no_screen_padding: 'yes'
+dark_mode: 'no'
+custom_fields:
+  - keyname: about
+    field_type: author_bio
+    name: About
+    category: games
+    description: Your personal game price watchlist. Current and historical lows from the GG.deals API.
+    learn_more_url: https://gg.deals/api/
+    github_url: https://github.com/taichikuji/trmnl-gg-deals-plugin
+  - keyname: api_key
+    field_type: password
+    name: GG.deals API key
+    description: Get your personal key from GG.deals settings.
+  - keyname: steam_ids
+    field_type: multi_string
+    name: Steam App IDs
+    description: Add up to four game IDs, one per field.
+    placeholder: '620'
+  - keyname: region
+    field_type: select
+    name: Region
+    default: es
+    options:
+      - au
+      - be
+      - br
+      - ca
+      - ch
+      - de
+      - dk
+      - es
+      - eu
+      - fi
+      - fr
+      - gb
+      - ie
+      - it
+      - nl
+      - 'no'
+      - pl
+      - se
+      - us
