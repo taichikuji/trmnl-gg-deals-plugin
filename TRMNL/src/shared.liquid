@@ -5,24 +5,24 @@
   {% if c <= l %}{% assign at_low = true %}{% endif %}
 {% endif %}
 <div class="flex flex--col flex--left flex--top gap--none stretch-x">
-  <span class="label label--base">{{ channel }}</span>
-  <span class="value value--xsmall value--tnums{% if at_low %} bg--black text--white rounded--small px--1{% endif %}" data-fit-value="true">{% if current != nil and current != blank %}{{ currency | escape }} {{ current | escape }}{% else %}—{% endif %}</span>
-  <span class="label label--base text--gray-30 1bit:text--black">↓ {% if low != nil and low != blank %}{{ currency | escape }} {{ low | escape }}{% else %}—{% endif %}</span>
+  <span class="label label--base lg:label--large">{{ channel }}</span>
+  <span class="value value--xsmall lg:value--small lg:portrait:value--large value--tnums{% if at_low %} bg--black text--white rounded--small px--1{% endif %}" data-fit-value="true">{% if current != nil and current != blank %}{{ currency | escape }} {{ current | escape }}{% else %}—{% endif %}</span>
+  <span class="label label--base lg:label--large text--gray-30 1bit:text--black">↓ {% if low != nil and low != blank %}{{ currency | escape }} {{ low | escape }}{% else %}—{% endif %}</span>
 </div>
 {% endtemplate %}
 {% template gg_card %}
-<div class="bg--white rounded--small flex flex--col flex--stretch-x flex--top gap--small p--2">
+<div class="bg--white rounded--small flex flex--col flex--stretch-x flex--top lg:flex--center-y gap--small lg:gap--base p--2 lg:p--4">
   {% if game.title == blank %}
     <span class="title">Game unavailable</span><span class="description">Steam {{ id | escape }}</span>
   {% else %}
     {% assign currency = game.prices.currency %}{% case currency %}{% when 'EUR' %}{% assign currency = '€' %}{% when 'GBP' %}{% assign currency = '£' %}{% when 'USD' %}{% assign currency = '$' %}{% endcase %}
-    <span class="title title--base w--full" data-clamp="{{ lines | default: 2 }}">{{ game.title | escape }}</span>
-    <div class="grid grid--cols-3 gap--small w--full">
+    <span class="title title--base lg:title--large w--full" data-clamp="{{ lines | default: 2 }}" data-clamp-lg="2">{{ game.title | escape }}</span>
+    <div class="grid grid--cols-3{% if limit == 1 or limit == 3 %} lg:portrait:grid--cols-2{% endif %} gap--small w--full">
       {% render 'gg_price', channel: 'Retail', current: game.prices.currentRetail, low: game.prices.historicalRetail, currency: currency %}
       {% render 'gg_price', channel: 'Keyshop', current: game.prices.currentKeyshops, low: game.prices.historicalKeyshops, currency: currency %}
       {% assign origin = game.url | slice: 0, 17 %}
       {% if origin == 'https://gg.deals/' %}
-        <div class="flex flex--center"><div class="flex w--{{ qr }}">{{ game.url | qr_code: 4, 'm' }}</div></div>
+        <div class="flex flex--center{% if limit == 1 or limit == 3 %} lg:portrait:col--span-2 lg:portrait:flex--center-x{% endif %}"><div class="flex w--{{ qr }} lg:w--36{% if limit == 3 %} lg:portrait:w--28{% elsif limit == 1 %} lg:portrait:w--40{% endif %}">{{ game.url | qr_code: 4, 'm' }}</div></div>
       {% endif %}
     </div>
   {% endif %}
@@ -31,7 +31,7 @@
 {% template gg_watch %}
 {% assign ids = fields.steam_ids | join: ',' | remove: ' ' | split: ',' | where_exp: 'id', 'id != blank' | uniq %}
 <div class="layout layout--col bg--white">
-<div class="flex flex--col flex--center-y bg--gray-75 rounded w--full h--full gap--small px--3 py--2">
+<div class="flex flex--col flex--center-y lg:flex--top bg--gray-75 rounded w--full h--full gap--small px--3 py--2">
   <div class="flex flex--row flex--between flex--center-y w--full gap--small">
     <span class="label label--base bg--white rounded--small px--2">Rendered: {{ timestamp | date: '%H:%M' }} · {{ fields.region | upcase | escape }}</span>
     <a class="flex no-shrink" href="https://gg.deals/"><img class="image image--adaptive no-shrink" src="https://gg.deals/images/logo/logo-black.svg" alt="GG.deals" height="{% if limit == 4 %}26{% elsif limit == 2 %}24{% else %}20{% endif %}"></a>
@@ -44,11 +44,11 @@
   {% elsif data == blank %}
     <div class="flex flex--col flex--center stretch"><span class="title">No games found</span><span class="description">Add Steam App IDs in settings.</span></div>
   {% else %}
-    <div class="grid {{ grid }} gap--small w--full">
+    <div class="grid {{ grid }} lg:portrait:grid--cols-1 gap--small lg:gap--base w--full lg:grow lg:h--min-0">
       {% if ids.size > 0 %}
-        {% for id in ids limit: limit %}{% render 'gg_card', game: data[id], id: id, qr: qr, lines: lines %}{% endfor %}
+        {% for id in ids limit: limit %}{% render 'gg_card', game: data[id], id: id, qr: qr, lines: lines, limit: limit %}{% endfor %}
       {% else %}
-        {% for entry in data limit: limit %}{% render 'gg_card', game: entry[1], id: entry[0], qr: qr, lines: lines %}{% endfor %}
+        {% for entry in data limit: limit %}{% render 'gg_card', game: entry[1], id: entry[0], qr: qr, lines: lines, limit: limit %}{% endfor %}
       {% endif %}
     </div>
   {% endif %}
