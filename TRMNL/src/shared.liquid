@@ -4,8 +4,7 @@
   {% assign c = current | plus: 0 %}{% assign l = low | plus: 0 %}
   {% if c <= l %}{% assign at_low = true %}{% endif %}
 {% endif %}
-{% assign align = 'flex--left' %}
-{% if stacked %}{% assign align = 'flex--center-x' %}{% endif %}
+{% capture align %}flex--left{% if stack %} {{ stack }}:flex--center-x{% endif %}{% endcapture %}
 {% assign label = 'label--base lg:label--large' %}
 {% case size %}
 {% when 'compact' %}
@@ -19,7 +18,7 @@
   {% assign height = 'lg:h--14' %}
   {% assign value = 'lg:value--base' %}
 {% endcase %}
-<div class="flex flex--col {{ align }} flex--top gap--none stretch-x{% unless size == 'compact' %} lg:gap--small{% endunless %}">
+<div class="flex flex--col {{ align }} flex--top{% if stack %} {{ stack }}:flex--top{% endif %} gap--none stretch-x{% unless size == 'compact' %} lg:gap--small{% endunless %}">
   <span class="label {{ label }}">{{ channel }}</span>
   <div class="flex {{ align }} flex--center-y w--full h--6 {{ height }}">
     <span class="value value--xsmall {{ value }} lg:font--bold no-shrink value--tnums{% if at_low %} bg--black text--white rounded--small px--1 lg:py--1{% endif %}" data-fit-value="true">{% if current != nil and current != blank %}{{ currency | escape }} {{ current | escape }}{% else %}—{% endif %}</span>
@@ -32,33 +31,34 @@
 {% template gg_card %}
 {% case size %}
 {% when 'compact' %}
-  {% unless stacked %}{% assign title = 'lg:portrait:title--large' %}{% endunless %}
+  {% unless stack %}{% assign title = 'lg:portrait:title--large' %}{% endunless %}
   {% assign qr_x = 'lg:w--24 lg:portrait:w--28' %}
 {% when 'wide' %}
   {% assign title = 'lg:title--xxlarge' %}
   {% assign qr_x = 'lg:w--48' %}
-  {% if stacked %}{% assign qr_x = 'lg:w--96' %}{% endif %}
+  {% if stack %}{% assign qr_x = 'lg:w--96' %}{% endif %}
 {% else %}
   {% assign title = 'lg:title--xlarge lg:portrait:title--large' %}
   {% assign qr_x = 'lg:w--40 lg:portrait:w--32' %}
-  {% if stacked %}{% assign qr_x = 'lg:w--52' %}{% endif %}
+  {% if stack == 'lg' %}{% assign qr_x = 'lg:w--52' %}
+  {% elsif stack %}{% assign qr_x = 'lg:w--40 lg:portrait:w--52' %}{% endif %}
 {% endcase %}
-<div class="bg--white rounded--small flex flex--col flex--stretch-x flex--top lg:flex--center-y gap--small p--2{% unless size == 'compact' %} lg:gap--large lg:p--4{% endunless %} lg:portrait:gap--medium lg:portrait:p--3">
+<div class="bg--white rounded--small {% if index > limit %}hidden lg:flex lg:gap--small{% else %}flex lg:col--span-1{% endif %} flex--col flex--stretch-x flex--top lg:flex--center-y gap--small p--2{% unless size == 'compact' %} lg:gap--large lg:p--4{% endunless %} lg:portrait:gap--medium lg:portrait:p--3">
   {% if game.title == blank %}
     <span class="title">Game unavailable</span><span class="description">Steam {{ id | escape }}</span>
   {% else %}
     {% assign currency = game.prices.currency %}{% case currency %}{% when 'EUR' %}{% assign currency = '€' %}{% when 'GBP' %}{% assign currency = '£' %}{% when 'USD' %}{% assign currency = '$' %}{% endcase %}
-    <span class="title title--base lg:font--bold {{ title }} w--full{% if stacked %} lg:text--center{% endif %}" data-clamp="{{ lines | default: 2 }}" data-clamp-lg="{% if size == 'wide' and stacked %}2{% else %}1{% endif %}">{{ game.title | escape }}</span>
-    <div class="grid grid--cols-3 gap--small w--full{% unless size == 'compact' %} lg:gap--medium{% endunless %}{% if stacked %} lg:grid--cols-2{% endif %}">
-      {% render 'gg_price', channel: 'Retail', current: game.prices.currentRetail, low: game.prices.historicalRetail, currency: currency, size: size, stacked: stacked %}
-      {% render 'gg_price', channel: 'Keyshop', current: game.prices.currentKeyshops, low: game.prices.historicalKeyshops, currency: currency, size: size, stacked: stacked %}
+    <span class="title title--base lg:font--bold {{ title }} w--full{% if stack %} {{ stack }}:text--center{% endif %}" data-clamp="{{ lines | default: 2 }}" data-clamp-lg="{% if size == 'wide' and stack %}2{% else %}1{% endif %}">{{ game.title | escape }}</span>
+    <div class="grid grid--cols-3 gap--small w--full{% unless size == 'compact' %} lg:gap--medium{% endunless %}{% if stack %} {{ stack }}:grid--cols-2{% endif %}">
+      {% render 'gg_price', channel: 'Retail', current: game.prices.currentRetail, low: game.prices.historicalRetail, currency: currency, size: size, stack: stack %}
+      {% render 'gg_price', channel: 'Keyshop', current: game.prices.currentKeyshops, low: game.prices.historicalKeyshops, currency: currency, size: size, stack: stack %}
       {% assign origin = game.url | slice: 0, 17 %}
       {% if origin == 'https://gg.deals/' %}
         {% comment %}Long links need extra pixels per QR module in the smaller OG views.{% endcomment %}
-        {% if game.url.size > 84 and size == nil %}
+        {% if game.url.size > 84 %}
           {% if qr == 24 %}{% assign qr = '[98px]' %}{% elsif qr == 20 %}{% assign qr = '[88px]' %}{% endif %}
         {% endif %}
-        <div class="flex flex--center lg:flex--center-x{% if stacked %} lg:col--span-2{% endif %}">
+        <div class="flex flex--center lg:flex--center-x{% if stack %} {{ stack }}:col--span-2{% endif %}">
           <div class="flex w--{{ qr }} {{ qr_x }}">{{ game.url | qr_code: 14, 'm' }}</div>
         </div>
       {% endif %}
@@ -68,31 +68,29 @@
 {% endtemplate %}
 {% template gg_watch %}
 {% assign ids = fields.steam_ids | join: ',' | remove: ' ' | split: ',' | where_exp: 'id', 'id != blank' | uniq %}
-{% assign columns = grid %}
-{% if device.model == 'v2' %}
-  {% assign size = 'standard' %}
-  {% assign count = ids.size %}
-  {% if count == 0 %}{% assign count = data.size %}{% endif %}
-  {% if count == 1 %}{% assign columns = 'grid--cols-1' %}{% endif %}
-  {% case limit %}
-  {% when 4 %}
-    {% if device.orientation == 'portrait' or count < 4 %}{% assign columns = 'grid--cols-1' %}{% endif %}
-    {% if count <= 2 %}{% assign size = 'wide' %}{% endif %}
-    {% if count == 1 %}{% assign stacked = true %}{% endif %}
-  {% when 2 %}
-    {% if count == 1 %}{% assign size = 'wide' %}{% endif %}
-    {% if count == 2 and device.orientation == 'portrait' %}{% assign columns = 'grid--cols-1' %}{% endif %}
-    {% if count == 3 %}{% assign columns = 'grid--cols-3' %}{% assign stacked = true %}{% endif %}
-    {% if count >= 3 %}{% assign size = 'compact' %}{% endif %}
-    {% assign limit = 4 %}
-  {% when 3 %}
-    {% if count >= 3 %}{% assign size = 'compact' %}
-    {% elsif device.orientation == 'portrait' or count == 1 %}{% assign stacked = true %}{% endif %}
-    {% assign limit = 4 %}
-  {% when 1 %}
-    {% if device.orientation == 'portrait' %}{% assign stacked = true %}{% endif %}
-  {% endcase %}
-{% endif %}
+{% assign items = ids | default: data %}
+{% assign count = items.size %}
+{% assign max_games = 4 %}
+{% assign single_column = 'lg:landscape:grid--cols-1 lg:portrait:grid--cols-1' %}
+{% case limit %}
+{% when 4 %}
+  {% assign columns = 'lg:portrait:grid--cols-1' %}
+  {% if count < 4 %}{% assign columns = single_column %}{% endif %}
+  {% if count <= 2 %}{% assign size = 'wide' %}{% endif %}
+  {% if count == 1 %}{% assign stack = 'lg' %}{% endif %}
+{% when 2 %}
+  {% if count <= 2 %}{% assign columns = 'lg:portrait:grid--cols-1' %}{% endif %}
+  {% if count == 1 %}{% assign size = 'wide' %}{% assign columns = single_column %}{% endif %}
+  {% if count == 3 %}{% assign columns = 'lg:grid--cols-3' %}{% assign stack = 'lg' %}{% endif %}
+  {% if count >= 3 %}{% assign size = 'compact' %}{% endif %}
+{% when 3 %}
+  {% if count >= 3 %}{% assign size = 'compact' %}
+  {% elsif count == 1 %}{% assign stack = 'lg' %}
+  {% else %}{% assign stack = 'lg:portrait' %}{% endif %}
+{% when 1 %}
+  {% assign max_games = 1 %}
+  {% assign stack = 'lg:portrait' %}
+{% endcase %}
 <div class="layout layout--col bg--white">
 <div class="flex flex--col flex--center-y bg--gray-75 rounded w--full h--full gap--small px--3 py--2">
   <div class="flex flex--row flex--between flex--center-y w--full gap--small">
@@ -107,12 +105,12 @@
   {% elsif data == blank %}
     <div class="flex flex--col flex--center stretch"><span class="title">No games found</span><span class="description">Add Steam App IDs in settings.</span></div>
   {% else %}
-    <div class="grid {{ columns }} gap--small w--full lg:grow lg:h--min-0">
-      {% if ids.size > 0 %}
-        {% for id in ids limit: limit %}{% render 'gg_card', game: data[id], id: id, qr: qr, lines: lines, size: size, stacked: stacked %}{% endfor %}
-      {% else %}
-        {% for entry in data limit: limit %}{% render 'gg_card', game: entry[1], id: entry[0], qr: qr, lines: lines, size: size, stacked: stacked %}{% endfor %}
-      {% endif %}
+    <div class="grid sm:{{ grid }} {{ columns }} gap--small w--full lg:grow lg:h--min-0">
+      {% comment %}The editor can render one Liquid result for multiple device previews.{% endcomment %}
+      {% for item in items limit: max_games %}
+        {% if ids.size > 0 %}{% assign id = item %}{% else %}{% assign id = item[0] %}{% endif %}
+        {% render 'gg_card', game: data[id], id: id, qr: qr, lines: lines, size: size, stack: stack, index: forloop.index, limit: limit %}
+      {% endfor %}
     </div>
   {% endif %}
 </div>

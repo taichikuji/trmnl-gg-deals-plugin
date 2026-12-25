@@ -25,7 +25,9 @@ RSpec.describe 'GG.deals Price Watch' do
 
   %w[half_horizontal half_vertical].product(%i[landscape portrait]).each do |view, orientation|
     it "fits and scans all four games in #{view} on X in #{orientation}" do
-      screen = trmnl.render(view:, device: 'v2', orientation:, data: { success: true, data: games })
+      # The editor can switch the preview without providing a device to Liquid.
+      screen = trmnl.render(view:, device: 'v2', orientation:, variables: { trmnl: { device: nil } },
+                            data: { success: true, data: games })
 
       expect(screen).to have_no_overflow
       expect(screen).to have_css('.value.bg--black', text: '€ 0.00', count: 4)
