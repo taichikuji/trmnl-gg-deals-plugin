@@ -14,10 +14,17 @@ dark_mode: 'no'
 custom_fields:
   - keyname: about
     field_type: author_bio
-    name: About
+    name: About This Plugin
     category: games
     description: >-
-      Track up to four Steam games on your TRMNL display using data from the GG.deals Prices API. Compare the latest retail and keyshop prices with separate historical lows. A black price label indicates that the returned price has reached its historical low. Scan a game’s QR code to open its corresponding GG.deals page and explore the available offers. Choose from 19 pricing regions and enjoy hourly updates in all four layout sizes. To get started, generate your own free personal API key at GG.deals, enter your Steam App IDs, and select your region. This is an independent, unofficial, noncommercial open-source project, not affiliated with GG.deals.
+      Keep an eye on game prices on your TRMNL with GG.deals. Track up to four Steam games,
+      compare current retail and keyshop prices with their separate historical lows, and spot
+      a price at its historical low by its black price label. <br/><br/> Choose from 19 pricing
+      regions and scan a game's QR code to open its GG.deals page and see available offers.
+      Prices refresh every hour, and the plugin supports all four TRMNL layout sizes.
+      <br/><br/> To get started, enter your Steam App IDs and a free personal GG.deals API key.
+      This is an independent, unofficial, noncommercial community plugin, not affiliated with
+      GG.deals. Created by Ivan Perez.
     learn_more_url: https://gg.deals/api/
     github_url: https://github.com/taichikuji/trmnl-gg-deals-plugin
   - keyname: api_key
