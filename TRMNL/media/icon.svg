@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">GG.deals rounded icon</title>
+  <rect width="256" height="256" rx="48" fill="#06151E"/>
+  <g fill="#FFF">
+    <path d="M82 74.4 105.3 87.9 58.5 114.9v26.9L82 155.3l23.4-13.5L82 128.3l23.4-13.5 46.7 27-70.1 40.1-46.8-27v-54z"/>
+    <path d="m175.3 74.4 23.4 13.5-46.6 27v26.9l23.2 13.5 23.4-13.5-23.4-13.5 23.4-13.5 23.4 13.5v26.6l-46.8 27-46.6-27v-54z"/>
+  </g>
+  <path fill="#ED1D32" d="m128.7 128.3 11.7 6.7-23.4 13.5-11.7-6.7z"/>
+  <path fill="#195BFF" d="m140.4 135 11.7 6.8-23.4 13.5-11.7-6.8z"/>
+</svg>
