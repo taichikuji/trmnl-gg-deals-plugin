@@ -2,7 +2,9 @@
 
 Follow game prices and historical lows on your ePaper display with the official GG.deals Prices API.
 
-<img width="150" alt="Works with TRMNL" src="https://trmnl.com/images/brand/badges/light/works-with-trmnl/trmnl-badge-works-with-light.svg" />
+<a href="https://trmnl.com/recipes/584828"><img width="150" alt="Works with TRMNL" src="https://trmnl.com/images/brand/badges/light/works-with-trmnl/trmnl-badge-works-with-light.svg" /></a>
+
+[View on TRMNL](https://trmnl.com/recipes/584828)
 
 - Current retail and keyshop prices, with independent all-time lows.
 - A black price badge indicates the current lowest price has reached the historical low.
